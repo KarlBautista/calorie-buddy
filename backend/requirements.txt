@@ -1,0 +1,30 @@
+# ── FastAPI & Server ──
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+
+# ── Database ──
+sqlalchemy>=2.0
+aiosqlite              # async SQLite driver (swap for asyncpg for PostgreSQL)
+alembic                # database migrations
+
+# -- Caching __
+redis
+
+# ── Auth & Security ──
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart       # required for OAuth2 form-based login
+
+# ── Validation ──
+pydantic>=2.0
+pydantic-settings
+email-validator
+
+# ── Testing ──
+pytest
+pytest-asyncio
+anyio
+httpx                  # async test client
+
+# ── Dev tools (optional) ──
+ruff                   # fast linter & formatter
