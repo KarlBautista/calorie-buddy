@@ -1,16 +1,18 @@
 from datetime import date
 
-from sqlalchemy import func
+from sqlalchemy import cast, Date, func
 from sqlalchemy.orm import Session
 from app.models.meal import Meal
 
 
-def create_meal(db: Session, name: str, calories: float, protein: float | None,
-                carbs: float | None, fat: float | None, user_id: int) -> Meal:
+def create_meal(db: Session, name: str, calories: float, serving_size: float | None,
+                protein: float | None, carbs: float | None, fat: float | None,
+                user_id: int) -> Meal:
     """Insert a new meal into the database."""
     meal = Meal(
         name=name,
         calories=calories,
+        serving_size=serving_size,
         protein=protein,
         carbs=carbs,
         fat=fat,
@@ -26,7 +28,7 @@ def get_meals_by_user(db: Session, user_id: int, meal_date: date | None = None) 
     """Get meals belonging to a specific user. Optionally filter by date."""
     query = db.query(Meal).filter(Meal.user_id == user_id)
     if meal_date is not None:
-        query = query.filter(func.date(Meal.created_at) == meal_date)
+        query = query.filter(cast(Meal.created_at, Date) == meal_date)
     return query.order_by(Meal.created_at.desc()).all()
 
 

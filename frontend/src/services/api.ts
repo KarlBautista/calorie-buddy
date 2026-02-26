@@ -41,6 +41,7 @@ export interface MealResponse {
   fat: number | null;
   user_id: number;
   created_at: string;
+  updated_at: string | null;
 }
 
 // ── Analytics Types ──
@@ -124,3 +125,56 @@ export const getWeeklySummary = () =>
 
 export const getTopMeals = (days = 7) =>
   api.get<TopMealsResponse>(`/analytics/top-meals?days=${days}`);
+
+// ── AI Image Analysis (backend Celery task) ──
+export interface AnalyzeTaskResult {
+  name: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  estimated_weight_grams: number;
+}
+
+/**
+ * Upload a food image to the backend, then poll until the Celery task completes.
+ * Returns the list of detected foods with nutrition data.
+ */
+export async function analyzeImageViaBackend(file: File): Promise<AnalyzeTaskResult[]> {
+  // 1) Upload image — backend dispatches Celery task and returns task_id
+  const form = new FormData();
+  form.append("file", file);
+  const { data: { task_id } } = await api.post<{ task_id: string }>("/meals/analyze", form, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+
+  // 2) Poll until the task finishes (up to 60 seconds)
+  const MAX_POLLS = 40;
+  const INTERVAL_MS = 1500;
+  for (let i = 0; i < MAX_POLLS; i++) {
+    await new Promise((r) => setTimeout(r, INTERVAL_MS));
+    const { data } = await api.get<{
+      status: string;
+      result?: AnalyzeTaskResult[];
+      error?: string;
+    }>(`/meals/analyze/${task_id}`);
+
+    if (data.status === "SUCCESS") {
+      return (data.result ?? []).map((f) => ({
+        name: String(f.name || "Unknown Food"),
+        calories: Math.round(Number(f.calories) || 0),
+        protein: Math.round(Number(f.protein) || 0),
+        carbs: Math.round(Number(f.carbs) || 0),
+        fat: Math.round(Number(f.fat) || 0),
+        estimated_weight_grams: Math.round(Number(f.estimated_weight_grams) || 100),
+      }));
+    }
+
+    if (data.status === "FAILURE") {
+      throw new Error(data.error ?? "Image analysis failed on the server.");
+    }
+    // PENDING / STARTED — keep polling
+  }
+
+  throw new Error("Image analysis timed out. Please try again.");
+}

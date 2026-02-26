@@ -26,7 +26,7 @@ import {
   updateMeal,
 } from "../services/api";
 import { searchFoods, type FoodSuggestion } from "../services/usda";
-import { analyzeFoodImage, type FoodFromImage } from "../services/gemini";
+import { analyzeImageViaBackend, type AnalyzeTaskResult as FoodFromImage } from "../services/api";
 import type { MealResponse, MealPayload } from "../services/api";
 import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
@@ -340,7 +340,7 @@ function MealModal({
     setAnalyzing(true);
 
     try {
-      const foods = await analyzeFoodImage(file);
+      const foods = await analyzeImageViaBackend(file);
       setDetectedFoods(foods);
       if (foods.length === 1) {
         // Auto-select if only one food detected
@@ -403,7 +403,7 @@ function MealModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.calories) {
+    if (!form.name || form.calories == null) {
       toast.error("Name and calories are required");
       return;
     }
@@ -855,8 +855,11 @@ export default function MealsPage() {
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<"today" | "history">("today");
 
-  // Helper: today's date as YYYY-MM-DD
-  const todayStr = new Date().toISOString().split("T")[0];
+  // Helper: today's date as YYYY-MM-DD (local timezone)
+  const todayStr = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  })();
 
   // ── Data Fetching — today's meals ──
   const { data: todayMeals = [], isLoading: loadingToday } = useQuery({
@@ -1113,6 +1116,7 @@ export default function MealsPage() {
 
       {/* ── Meal Modal ── */}
       <MealModal
+        key={editingMeal?.id ?? "new"}
         isOpen={modalOpen}
         onClose={() => {
           setModalOpen(false);

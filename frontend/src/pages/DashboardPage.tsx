@@ -17,8 +17,11 @@ import { getMealsByDate, getWeeklySummary } from "../services/api";
 // ── Daily goals (later can come from user profile) ──
 const DAILY_GOALS = { calories: 2000, protein: 150, carbs: 250, fat: 65 };
 
-// Helper: get today's date as YYYY-MM-DD
-const todayStr = () => new Date().toISOString().split("T")[0];
+// Helper: get today's date as YYYY-MM-DD (local timezone)
+const todayStr = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 // ════════════════════════════════════════════════════════
 // ── Main Dashboard ──

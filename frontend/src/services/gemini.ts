@@ -3,6 +3,9 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 const API_KEY = import.meta.env.VITE_GEMINI_API_KEY as string;
 const genAI = new GoogleGenerativeAI(API_KEY);
 
+// Current supported models — tries in order on quota/rate errors
+const GEMINI_MODELS = ["gemini-2.0-flash", "gemini-2.0-flash-lite"];
+
 export interface FoodFromImage {
   name: string;
   calories: number;
@@ -81,34 +84,51 @@ export async function analyzeFoodImage(
   const base64 = await readFileAsBase64(file);
   const imagePart = fileToGenerativePart(base64, file.type);
 
-  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+  // Try models in order — fall back on 429/quota errors
+  const modelNames = GEMINI_MODELS;
 
-  const result = await model.generateContent([PROMPT, imagePart]);
-  const response = result.response;
-  const text = response.text();
+  for (const modelName of modelNames) {
+    try {
+      const model = genAI.getGenerativeModel({ model: modelName });
+      const result = await model.generateContent([PROMPT, imagePart]);
+      const response = result.response;
+      const text = response.text();
 
-  // Parse the JSON response — strip any markdown fences if present
-  const cleaned = text
-    .replace(/```json\s*/gi, "")
-    .replace(/```\s*/g, "")
-    .trim();
+      // Parse the JSON response — strip any markdown fences if present
+      const cleaned = text
+        .replace(/```json\s*/gi, "")
+        .replace(/```\s*/g, "")
+        .trim();
 
-  try {
-    const foods: FoodFromImage[] = JSON.parse(cleaned);
+      const foods: FoodFromImage[] = JSON.parse(cleaned);
 
-    // Validate and sanitize
-    return foods.map((f) => ({
-      name: String(f.name || "Unknown Food"),
-      calories: Math.round(Number(f.calories) || 0),
-      protein: Math.round(Number(f.protein) || 0),
-      carbs: Math.round(Number(f.carbs) || 0),
-      fat: Math.round(Number(f.fat) || 0),
-      estimated_weight_grams: Math.round(
-        Number(f.estimated_weight_grams) || 100
-      ),
-    }));
-  } catch {
-    console.error("Failed to parse Gemini response:", text);
-    throw new Error("Could not analyze the food image. Please try again.");
+      // Validate and sanitize
+      return foods.map((f) => ({
+        name: String(f.name || "Unknown Food"),
+        calories: Math.round(Number(f.calories) || 0),
+        protein: Math.round(Number(f.protein) || 0),
+        carbs: Math.round(Number(f.carbs) || 0),
+        fat: Math.round(Number(f.fat) || 0),
+        estimated_weight_grams: Math.round(
+          Number(f.estimated_weight_grams) || 100
+        ),
+      }));
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      // If quota/rate-limit, try next model
+      if (message.includes("429") || message.includes("quota") || message.includes("resource")) {
+        console.warn(`Gemini (${modelName}) quota exceeded, trying next model...`);
+        continue;
+      }
+      // Any other error — rethrow immediately
+      console.error(`Gemini (${modelName}) error:`, message);
+      throw new Error("Could not analyze the food image. Please try again.");
+    }
   }
+
+  // All models exhausted
+  throw new Error(
+    "Gemini API quota exceeded. You've hit the free tier daily/monthly limit. " +
+    "Please wait until your quota resets, or enable billing in Google AI Studio."
+  );
 }

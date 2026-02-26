@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     # Format: postgresql://username:password@host:port/database_name
 
     REDIS_URL: str = "redis://localhost:6379/1"
+    CELERY_BROKER_URL: str = "redis://localhost:6379/2"  # broker
+    CELERY_RESULT_BACKEND: str = "redis://localhost:6379/3"  # results
     # Format: redis://host:port/database_number
     # Database 1 — isolated from VRP project (which uses db 0)
     REDIS_CACHE_TTL: int = 300 # Cache expiry in seconds (5 minutes)
@@ -27,6 +29,9 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "change-me-to-a-random-secret-key"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     ALGORITHM: str = "HS256"
+
+    # ── AI / Gemini ──
+    GEMINI_API_KEY: str = "AIzaSyCrZC8htJrHXxTxqFlI49tt6rUN5IMLt_A"
 
     model_config = {
         "env_file": ".env",

@@ -4,11 +4,13 @@ uvicorn[standard]>=0.30.0
 
 # ── Database ──
 sqlalchemy>=2.0
-aiosqlite              # async SQLite driver (swap for asyncpg for PostgreSQL)
+psycopg2-binary        # PostgreSQL driver
 alembic                # database migrations
 
-# -- Caching __
+# ── Caching & Task Queue ──
 redis
+celery[redis]>=5.3
+flower>=2.0            # Celery monitoring UI (optional)
 
 # ── Auth & Security ──
 python-jose[cryptography]
@@ -26,5 +28,12 @@ pytest-asyncio
 anyio
 httpx                  # async test client
 
+# ── AI / Gemini ──
+google-generativeai>=0.8.0   # Gemini image analysis (used in Celery tasks)
+
 # ── Dev tools (optional) ──
 ruff                   # fast linter & formatter
+
+
+celery[redis]>=5.3
+flower >= 2.0

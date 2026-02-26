@@ -14,6 +14,7 @@ def add_meal(db: Session, meal_data: MealCreate, user_id: int):
         db=db,
         name=meal_data.name,
         calories=meal_data.calories,
+        serving_size=meal_data.serving_size,
         protein=meal_data.protein,
         carbs=meal_data.carbs,
         fat=meal_data.fat,
