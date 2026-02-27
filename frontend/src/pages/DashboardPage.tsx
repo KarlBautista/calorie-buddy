@@ -15,7 +15,7 @@ import { useAuthStore } from "../stores/authStore";
 import { getMealsByDate, getWeeklySummary } from "../services/api";
 
 // ── Daily goals (later can come from user profile) ──
-const DAILY_GOALS = { calories: 2000, protein: 150, carbs: 250, fat: 65 };
+const DEFAULT_GOALS = { calories: 2000, protein: 150, carbs: 250, fat: 65 };
 
 // Helper: get today's date as YYYY-MM-DD (local timezone)
 const todayStr = () => {
@@ -29,6 +29,12 @@ const todayStr = () => {
 
 export default function DashboardPage() {
   const { user } = useAuthStore();
+
+  // Use the user's personal calorie goal if available, otherwise fall back to defaults
+  const DAILY_GOALS = {
+    ...DEFAULT_GOALS,
+    calories: user?.daily_calorie_goal ?? DEFAULT_GOALS.calories,
+  };
 
   // ── Data Fetching ──
   const { data: meals = [] } = useQuery({

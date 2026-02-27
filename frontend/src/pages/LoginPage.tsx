@@ -7,8 +7,9 @@ import { Mail, Lock } from "lucide-react";
 import AuthLayout from "../components/layout/AuthLayout";
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
-import { loginUser } from "../services/api";
+import { loginUser, getCurrentUser } from "../services/api";
 import { useAuthStore } from "../stores/authStore";
+import api from "../lib/api";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -18,18 +19,16 @@ export default function LoginPage() {
 
   const mutation = useMutation({
     mutationFn: loginUser,
-    onSuccess: (res) => {
+    onSuccess: async (res) => {
       const { access_token } = res.data;
 
-      // Decode the JWT payload to get user info
-      // JWT = header.payload.signature — we only need the payload (index 1)
-      const payload = JSON.parse(atob(access_token.split(".")[1]));
+      // Set the token so the /users/me request is authenticated
+      api.defaults.headers.common["Authorization"] = `Bearer ${access_token}`;
 
-      setAuth(access_token, {
-        id: Number(payload.sub),
-        email: form.email,
-        full_name: null, // will be fetched from /users/me later
-      });
+      // Fetch full user profile (includes onboarding_completed)
+      const { data: userProfile } = await getCurrentUser();
+
+      setAuth(access_token, userProfile);
 
       toast.success("Welcome back!");
       navigate("/dashboard");

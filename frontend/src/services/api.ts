@@ -20,6 +20,27 @@ export interface UserResponse {
   id: number;
   email: string;
   full_name: string | null;
+  age: number | null;
+  gender: string | null;
+  height_cm: number | null;
+  weight_kg: number | null;
+  activity_level: string | null;
+  daily_calorie_goal: number | null;
+  onboarding_completed: boolean;
+}
+
+export interface OnboardingPayload {
+  age: number;
+  gender: "male" | "female" | "other";
+  height_cm: number;
+  weight_kg: number;
+  activity_level:
+    | "sedentary"
+    | "lightly_active"
+    | "moderately_active"
+    | "very_active"
+    | "extra_active";
+  daily_calorie_goal: number;
 }
 
 export interface MealPayload {
@@ -89,6 +110,16 @@ export interface TopMealsResponse {
   days: number;
 }
 
+export interface ProfileUpdatePayload {
+  full_name?: string;
+  age?: number;
+  gender?: "male" | "female" | "other";
+  height_cm?: number;
+  weight_kg?: number;
+  activity_level?: "sedentary" | "lightly_active" | "moderately_active" | "very_active" | "extra_active";
+  daily_calorie_goal?: number;
+}
+
 // ── Auth ──
 export const registerUser = (data: RegisterPayload) =>
   api.post<UserResponse>("/auth/register", data);
@@ -98,6 +129,12 @@ export const loginUser = (data: LoginPayload) =>
 
 // ── Users ──
 export const getCurrentUser = () => api.get<UserResponse>("/users/me");
+
+export const updateProfile = (data: ProfileUpdatePayload) =>
+  api.put<UserResponse>("/users/me", data);
+
+export const completeOnboarding = (data: OnboardingPayload) =>
+  api.put<UserResponse>("/users/me/onboarding", data);
 
 // ── Meals ──
 export const getMeals = () => api.get<MealResponse[]>("/meals/");

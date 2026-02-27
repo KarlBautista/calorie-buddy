@@ -5,6 +5,7 @@ import {
   Utensils,
   BarChart3,
   LogOut,
+  UserCircle,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useAuthStore } from "../../stores/authStore";
@@ -14,6 +15,7 @@ const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/meals", label: "Meals", icon: Utensils },
   { to: "/analytics", label: "Analytics", icon: BarChart3 },
+  { to: "/profile", label: "Profile", icon: UserCircle },
 ];
 
 export default function AppLayout({ children }: { children: ReactNode }) {

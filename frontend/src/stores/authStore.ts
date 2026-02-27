@@ -4,6 +4,13 @@ interface User {
   id: number;
   email: string;
   full_name: string | null;
+  age: number | null;
+  gender: string | null;
+  height_cm: number | null;
+  weight_kg: number | null;
+  activity_level: string | null;
+  daily_calorie_goal: number | null;
+  onboarding_completed: boolean;
 }
 
 interface AuthState {
@@ -11,6 +18,7 @@ interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   setAuth: (token: string, user: User) => void;
+  updateUser: (user: User) => void;
   logout: () => void;
   hydrate: () => void;
 }
@@ -24,6 +32,11 @@ export const useAuthStore = create<AuthState>((set) => ({
     localStorage.setItem("access_token", token);
     localStorage.setItem("user", JSON.stringify(user));
     set({ token, user, isAuthenticated: true });
+  },
+
+  updateUser: (user) => {
+    localStorage.setItem("user", JSON.stringify(user));
+    set({ user });
   },
 
   logout: () => {

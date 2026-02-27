@@ -15,7 +15,7 @@ class Base(DeclarativeBase):
     pass
 
 
-# Dependency — provides a DB session to each route
+
 def get_db():
     db = SessionLocal()
     try:
