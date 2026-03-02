@@ -52,60 +52,79 @@ function MealCard({
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      className="group bg-white rounded-xl border border-slate-100 p-4 hover:shadow-md transition-all duration-200"
+      exit={{ opacity: 0, x: -16 }}
+      className="group relative"
+      style={{
+        backgroundColor: "#1a2d1f",
+        border: "1px solid rgba(16,185,129,0.1)",
+        borderRadius: "14px",
+        borderLeft: "3px solid #10b981",
+        transition: "box-shadow 0.15s",
+      }}
+      onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.boxShadow = "0 4px 16px rgba(0,0,0,0.3)"; }}
+      onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.boxShadow = "none"; }}
     >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <div className="w-11 h-11 bg-emerald-50 rounded-xl flex items-center justify-center">
-            <Utensils size={18} className="text-emerald-500" />
+      <div className="flex items-center justify-between px-4 py-3.5">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div
+            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+            style={{ backgroundColor: "#1f3827" }}
+          >
+            <Utensils size={15} style={{ color: "#059669" }} />
           </div>
-          <div>
-            <p className="font-semibold text-slate-800">{meal.name}</p>
-            <div className="flex gap-3 mt-1 text-xs text-slate-400">
-              <span className="text-slate-300">{time}</span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold truncate" style={{ color: "#f0efe9" }}>{meal.name}</p>
+            <div className="flex items-center gap-2.5 mt-0.5 flex-wrap">
+              <span className="text-[0.68rem]" style={{ color: "#4d7a5a" }}>{time}</span>
               {meal.serving_size != null && (
-                <span className="text-slate-400 font-medium">
-                  {meal.serving_size}g
-                </span>
+                <span className="text-[0.68rem] font-medium" style={{ color: "#6b8f74" }}>{meal.serving_size}g</span>
               )}
               {meal.protein != null && (
-                <span className="flex items-center gap-0.5">
-                  <Beef size={12} className="text-blue-400" /> {meal.protein}g
+                <span className="flex items-center gap-0.5 text-[0.68rem]" style={{ color: "#3b82f6" }}>
+                  <Beef size={10} /> {meal.protein}g P
                 </span>
               )}
               {meal.carbs != null && (
-                <span className="flex items-center gap-0.5">
-                  <Wheat size={12} className="text-amber-400" /> {meal.carbs}g
+                <span className="flex items-center gap-0.5 text-[0.68rem]" style={{ color: "#f59e0b" }}>
+                  <Wheat size={10} /> {meal.carbs}g C
                 </span>
               )}
               {meal.fat != null && (
-                <span className="flex items-center gap-0.5">
-                  <Droplets size={12} className="text-red-400" /> {meal.fat}g
+                <span className="flex items-center gap-0.5 text-[0.68rem]" style={{ color: "#f97316" }}>
+                  <Droplets size={10} /> {meal.fat}g F
                 </span>
               )}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="text-sm font-bold text-emerald-600">
+        <div className="flex items-center gap-2 shrink-0 ml-3">
+          <span
+            className="text-sm font-bold tabular-nums"
+            style={{ color: "#059669" }}
+          >
             {meal.calories} kcal
           </span>
-          <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               onClick={onEdit}
-              className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg transition-colors cursor-pointer"
+              style={{ color: "#6b8f74" }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = "rgba(16,185,129,0.1)"; (e.currentTarget as HTMLButtonElement).style.color = "#34d399"; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = "transparent"; (e.currentTarget as HTMLButtonElement).style.color = "#6b8f74"; }}
             >
-              <Pencil size={14} />
+              <Pencil size={13} />
             </button>
             <button
               onClick={onDelete}
-              className="p-1.5 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-500 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg transition-colors cursor-pointer"
+              style={{ color: "#6b8f74" }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = "rgba(239,68,68,0.15)"; (e.currentTarget as HTMLButtonElement).style.color = "#ef4444"; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = "transparent"; (e.currentTarget as HTMLButtonElement).style.color = "#6b8f74"; }}
             >
-              <Trash2 size={14} />
+              <Trash2 size={13} />
             </button>
           </div>
         </div>
@@ -324,6 +343,9 @@ function MealModal({
 
   // ── Photo analysis ──
   const handlePhotoSelect = async (file: File) => {
+    // Guard: don't re-trigger while already analyzing
+    if (analyzing) return;
+
     if (!file.type.startsWith("image/")) {
       toast.error("Please select an image file");
       return;
@@ -421,7 +443,7 @@ function MealModal({
         className="fixed inset-0 z-50 flex items-center justify-center p-4"
       >
         <div
-          className="absolute inset-0 bg-black/30 backdrop-blur-sm"
+          className="absolute inset-0 bg-black/70"
           onClick={onClose}
         />
         <motion.div
@@ -429,15 +451,19 @@ function MealModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 16 }}
           transition={{ type: "spring", stiffness: 300, damping: 25 }}
-          className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 max-h-[90vh] overflow-y-auto"
+          className="relative rounded-2xl shadow-2xl w-full max-w-md p-6 max-h-[90vh] overflow-y-auto"
+          style={{ backgroundColor: "#1a2d1f", border: "1px solid rgba(16,185,129,0.15)" }}
         >
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-bold text-slate-800">
+            <h2 className="text-lg font-bold" style={{ color: "#f0efe9" }}>
               {initial ? "Edit Meal" : "Add Meal"}
             </h2>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg transition-colors cursor-pointer"
+              style={{ color: "#6b8f74" }}
+              onMouseEnter={e => (e.currentTarget.style.backgroundColor = "rgba(16,185,129,0.1)")}
+              onMouseLeave={e => (e.currentTarget.style.backgroundColor = "transparent")}
             >
               <X size={18} />
             </button>
@@ -445,15 +471,15 @@ function MealModal({
 
           {/* ── Input Mode Tabs ── */}
           {!initial && (
-            <div className="flex gap-1 p-1 bg-slate-100 rounded-xl mb-4">
+            <div className="flex gap-1 p-1 rounded-xl mb-4" style={{ backgroundColor: "#111f15" }}>
               <button
                 type="button"
                 onClick={() => setInputMode("search")}
-                className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium transition-all cursor-pointer ${
-                  inputMode === "search"
-                    ? "bg-white text-emerald-600 shadow-sm"
-                    : "text-slate-500 hover:text-slate-700"
-                }`}
+                className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium transition-all cursor-pointer`}
+                style={inputMode === "search"
+                  ? { backgroundColor: "#1f3827", color: "#34d399" }
+                  : { color: "#6b8f74" }
+                }
               >
                 <Search size={14} />
                 Search
@@ -461,11 +487,11 @@ function MealModal({
               <button
                 type="button"
                 onClick={() => setInputMode("photo")}
-                className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium transition-all cursor-pointer ${
-                  inputMode === "photo"
-                    ? "bg-white text-emerald-600 shadow-sm"
-                    : "text-slate-500 hover:text-slate-700"
-                }`}
+                className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium transition-all cursor-pointer`}
+                style={inputMode === "photo"
+                  ? { backgroundColor: "#1f3827", color: "#34d399" }
+                  : { color: "#6b8f74" }
+                }
               >
                 <Camera size={14} />
                 Photo
@@ -495,30 +521,30 @@ function MealModal({
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onClick={() => fileInputRef.current?.click()}
-                    className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
-                      dragOver
-                        ? "border-emerald-400 bg-emerald-50"
-                        : "border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50"
-                    }`}
+                    className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all`}
+                    style={dragOver
+                      ? { borderColor: "rgba(52,211,153,0.6)", backgroundColor: "rgba(16,185,129,0.1)" }
+                      : { borderColor: "rgba(16,185,129,0.2)", backgroundColor: "#152318" }
+                    }
                   >
                     <div className="flex flex-col items-center gap-3">
-                      <div className="w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center">
-                        <Upload size={24} className="text-emerald-500" />
+                      <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ backgroundColor: "#1f3827" }}>
+                        <Upload size={24} style={{ color: "#34d399" }} />
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-slate-700">
+                        <p className="text-sm font-medium" style={{ color: "#c8d8cb" }}>
                           Upload a photo of your meal
                         </p>
-                        <p className="text-xs text-slate-400 mt-1">
-                          Drag & drop or click to browse · Max 10MB
+                        <p className="text-xs mt-1" style={{ color: "#4d7a5a" }}>
+                          Drag &amp; drop or click to browse · Max 10MB
                         </p>
                       </div>
                       <div className="flex gap-2">
-                        <span className="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 rounded-md text-xs text-slate-500">
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs" style={{ backgroundColor: "#111f15", color: "#6b8f74" }}>
                           <ImageIcon size={12} />
                           JPG, PNG, WEBP
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 rounded-md text-xs text-slate-500">
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs" style={{ backgroundColor: "#111f15", color: "#6b8f74" }}>
                           <Camera size={12} />
                           Take Photo
                         </span>
@@ -528,7 +554,7 @@ function MealModal({
                 ) : (
                   <div className="space-y-3">
                     {/* Preview */}
-                    <div className="relative rounded-xl overflow-hidden border border-slate-200">
+                    <div className="relative rounded-xl overflow-hidden" style={{ border: "1px solid rgba(16,185,129,0.15)" }}>
                       <img
                         src={photoPreview}
                         alt="Food"
@@ -559,7 +585,7 @@ function MealModal({
                     {/* Detected Foods */}
                     {detectedFoods.length > 0 && (
                       <div className="space-y-2">
-                        <p className="text-xs font-medium text-slate-500">
+                        <p className="text-xs font-medium" style={{ color: "#6b8f74" }}>
                           Detected {detectedFoods.length} food item(s) — tap to select:
                         </p>
                         {detectedFoods.map((food, idx) => (
@@ -567,26 +593,26 @@ function MealModal({
                             key={idx}
                             type="button"
                             onClick={() => selectDetectedFood(food)}
-                            className={`w-full text-left px-4 py-3 rounded-xl border transition-all cursor-pointer ${
-                              form.name === food.name
-                                ? "border-emerald-400 bg-emerald-50"
-                                : "border-slate-200 hover:border-emerald-300 hover:bg-slate-50"
-                            }`}
+                            className={`w-full text-left px-4 py-3 rounded-xl transition-all cursor-pointer`}
+                            style={form.name === food.name
+                              ? { border: "1px solid rgba(52,211,153,0.5)", backgroundColor: "rgba(16,185,129,0.12)" }
+                              : { border: "1px solid rgba(16,185,129,0.1)", backgroundColor: "#152318" }
+                            }
                           >
                             <div className="flex items-center justify-between">
                               <div className="flex-1">
                                 <div className="flex items-center gap-2">
-                                  <p className="text-sm font-semibold text-slate-700">
+                                  <p className="text-sm font-semibold" style={{ color: "#f0efe9" }}>
                                     {food.name}
                                   </p>
                                   {form.name === food.name && (
                                     <CheckCircle2
                                       size={14}
-                                      className="text-emerald-500"
+                                      className="text-emerald-400"
                                     />
                                   )}
                                 </div>
-                                <div className="flex gap-3 mt-1 text-xs text-slate-400">
+                                <div className="flex gap-3 mt-1 text-xs" style={{ color: "#6b8f74" }}>
                                   <span>~{food.estimated_weight_grams}g</span>
                                   <span className="flex items-center gap-0.5">
                                     <Beef size={10} className="text-blue-400" />{" "}
@@ -602,13 +628,13 @@ function MealModal({
                                   </span>
                                 </div>
                               </div>
-                              <span className="text-sm font-bold text-emerald-600">
+                              <span className="text-sm font-bold" style={{ color: "#34d399" }}>
                                 {food.calories} kcal
                               </span>
                             </div>
                           </button>
                         ))}
-                        <p className="text-xs text-slate-300 text-center">
+                        <p className="text-xs text-center" style={{ color: "#4d7a5a" }}>
                           Values per 100g · Estimated by Gemini AI
                         </p>
                       </div>
@@ -619,7 +645,8 @@ function MealModal({
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="w-full py-2 text-sm text-emerald-600 font-medium hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
+                        className="w-full py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer"
+                        style={{ color: "#34d399" }}
                       >
                         Try another photo
                       </button>
@@ -632,13 +659,14 @@ function MealModal({
             {/* ── Food Search with Autocomplete ── */}
             {(inputMode === "search" || !!initial) && (
             <div className="relative" ref={dropdownRef}>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium mb-1" style={{ color: "#c8d8cb" }}>
                 Search Food
               </label>
               <div className="relative">
                 <Search
                   size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300"
+                  className="absolute left-3 top-1/2 -translate-y-1/2"
+                  style={{ color: "#4d7a5a" }}
                 />
                 <input
                   ref={inputRef}
@@ -650,7 +678,9 @@ function MealModal({
                   onFocus={() => {
                     if (suggestions.length > 0) setShowDropdown(true);
                   }}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-700 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-400 transition-all bg-white"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl text-sm focus:outline-none transition-all"
+                  style={{ border: "1px solid rgba(16,185,129,0.15)", backgroundColor: "#152318", color: "#f0efe9" }}
+                  placeholder-style={{ color: "#4d7a5a" }}
                 />
                 {searching && (
                   <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -661,12 +691,12 @@ function MealModal({
 
               {/* ── Suggestions Dropdown ── */}
               {showDropdown && suggestions.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-60 max-h-80 overflow-y-auto">
-                  <div className="sticky top-0 bg-white/90 backdrop-blur-sm px-4 py-2 border-b border-slate-100 flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500">
+                <div className="absolute top-full left-0 right-0 mt-1 rounded-xl shadow-lg z-60 max-h-80 overflow-y-auto" style={{ backgroundColor: "#1a2d1f", border: "1px solid rgba(16,185,129,0.15)" }}>
+                  <div className="sticky top-0 px-4 py-2 flex items-center justify-between" style={{ backgroundColor: "rgba(26,45,31,0.95)", borderBottom: "1px solid rgba(16,185,129,0.08)" }}>
+                    <span className="text-xs font-medium" style={{ color: "#6b8f74" }}>
                       {totalHits.toLocaleString()} results found
                     </span>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs" style={{ color: "#4d7a5a" }}>
                       Showing {suggestions.length}
                     </span>
                   </div>
@@ -675,17 +705,17 @@ function MealModal({
                       key={`${food.fdcId}-${idx}`}
                       type="button"
                       onClick={() => selectFood(food)}
-                      className={`w-full text-left px-4 py-3 flex items-center justify-between transition-colors cursor-pointer ${
-                        idx === activeIdx
-                          ? "bg-emerald-50"
-                          : "hover:bg-slate-50"
-                      } ${idx !== 0 ? "border-t border-slate-100" : ""}`}
+                      className={`w-full text-left px-4 py-3 flex items-center justify-between transition-colors cursor-pointer`}
+                      style={{
+                        backgroundColor: idx === activeIdx ? "rgba(16,185,129,0.12)" : "transparent",
+                        borderTop: idx !== 0 ? "1px solid rgba(16,185,129,0.06)" : "none",
+                      }}
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-slate-700 truncate">
+                        <p className="text-sm font-medium truncate" style={{ color: "#f0efe9" }}>
                           {food.name}
                         </p>
-                        <div className="flex gap-3 mt-0.5 text-xs text-slate-400">
+                        <div className="flex gap-3 mt-0.5 text-xs" style={{ color: "#6b8f74" }}>
                           <span className="flex items-center gap-0.5">
                             <Beef size={10} className="text-blue-400" />{" "}
                             {food.protein}g
@@ -699,13 +729,13 @@ function MealModal({
                             {food.fat}g
                           </span>
                           {food.brandOwner && (
-                            <span className="text-slate-300 truncate max-w-[100px]">
+                            <span className="truncate max-w-25" style={{ color: "#4d7a5a" }}>
                               {food.brandOwner}
                             </span>
                           )}
                         </div>
                       </div>
-                      <span className="text-sm font-bold text-emerald-600 ml-3 whitespace-nowrap">
+                      <span className="text-sm font-bold ml-3 whitespace-nowrap" style={{ color: "#34d399" }}>
                         {food.calories} kcal
                       </span>
                     </button>
@@ -715,11 +745,12 @@ function MealModal({
                       type="button"
                       onClick={loadMore}
                       disabled={loadingMore}
-                      className="w-full py-3 text-sm font-medium text-emerald-600 hover:bg-emerald-50 transition-colors border-t border-slate-100 cursor-pointer flex items-center justify-center gap-2"
+                      className="w-full py-3 text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-2"
+                      style={{ color: "#34d399", borderTop: "1px solid rgba(16,185,129,0.08)" }}
                     >
                       {loadingMore ? (
                         <>
-                          <div className="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+                          <div className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: "rgba(52,211,153,0.3)", borderTopColor: "#34d399" }} />
                           Loading...
                         </>
                       ) : (
@@ -729,7 +760,7 @@ function MealModal({
                       )}
                     </button>
                   )}
-                  <div className="px-4 py-2 text-xs text-slate-300 border-t border-slate-100">
+                  <div className="px-4 py-2 text-xs" style={{ color: "#4d7a5a", borderTop: "1px solid rgba(16,185,129,0.06)" }}>
                     Data from USDA FoodData Central · per 100g
                   </div>
                 </div>
@@ -739,7 +770,7 @@ function MealModal({
 
             {/* ── Serving Size with Unit ── */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium mb-1" style={{ color: "#c8d8cb" }}>
                 Serving Size
               </label>
               <div className="flex items-center gap-2">
@@ -752,12 +783,14 @@ function MealModal({
                   onChange={(e) =>
                     handleServingSizeChange(Number(e.target.value))
                   }
-                  className="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-700 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-400 transition-all bg-white"
+                  className="flex-1 px-3 py-2.5 rounded-xl text-sm focus:outline-none transition-all"
+                  style={{ border: "1px solid rgba(16,185,129,0.15)", backgroundColor: "#152318", color: "#f0efe9" }}
                 />
                 <select
                   value={selectedUnit.label}
                   onChange={(e) => handleUnitChange(e.target.value)}
-                  className="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-400 transition-all cursor-pointer"
+                  className="px-3 py-2.5 rounded-xl text-sm focus:outline-none transition-all cursor-pointer"
+                  style={{ border: "1px solid rgba(16,185,129,0.15)", backgroundColor: "#152318", color: "#f0efe9" }}
                 >
                   {SERVING_UNITS.map((u) => (
                     <option key={u.label} value={u.label}>
@@ -767,7 +800,7 @@ function MealModal({
                 </select>
               </div>
               {basePer100g && (
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs mt-1" style={{ color: "#4d7a5a" }}>
                   Base: {basePer100g.calories} kcal per 100g
                   {selectedUnit.label !== "g" && (
                     <span>
@@ -951,39 +984,54 @@ export default function MealsPage() {
   );
 
   return (
-    <div className="p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
-      {/* ── Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800">My Meals</h1>
-          <p className="text-sm text-slate-400 mt-1">
-            {tab === "today"
-              ? `${todayMeals.length} meal${todayMeals.length !== 1 ? "s" : ""} logged today`
-              : `${allMeals.length} total meal${allMeals.length !== 1 ? "s" : ""}`}
-          </p>
+    <div className="max-w-4xl mx-auto px-5 lg:px-8 py-8 space-y-6">
+      {/* ── Header with decorative accent ── */}
+      <div className="relative overflow-hidden rounded-2xl px-6 py-6"
+        style={{
+          background: "linear-gradient(135deg, #059669 0%, #047857 55%, #065f46 100%)",
+          border: "1px solid rgba(16,185,129,0.25)",
+        }}
+      >
+        <div className="absolute inset-0 bg-dots opacity-30 pointer-events-none" />
+        <div
+          className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(16,185,129,0.12) 0%, transparent 70%)" }}
+        />
+        <div className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h1 className="font-display text-[1.85rem] leading-tight text-white">My Meals</h1>
+            <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.6)" }}>
+              {tab === "today"
+                ? `${todayMeals.length} meal${todayMeals.length !== 1 ? "s" : ""} logged today`
+                : `${allMeals.length} total meal${allMeals.length !== 1 ? "s" : ""}`}
+            </p>
+          </div>
+          <Button
+            icon={<Plus size={15} />}
+            onClick={() => {
+              setEditingMeal(null);
+              setModalOpen(true);
+            }}
+          >
+            Add Meal
+          </Button>
         </div>
-        <Button
-          icon={<Plus size={16} />}
-          onClick={() => {
-            setEditingMeal(null);
-            setModalOpen(true);
-          }}
-        >
-          Add Meal
-        </Button>
       </div>
 
       {/* ── Today / History Tabs ── */}
-      <div className="flex gap-2 bg-slate-100 rounded-xl p-1 w-fit">
+      <div
+        className="flex gap-1 rounded-xl p-1 w-fit"
+        style={{ backgroundColor: "rgba(0,0,0,0.2)" }}
+      >
         {(["today", "history"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer ${
-              tab === t
-                ? "bg-white text-slate-800 shadow-sm"
-                : "text-slate-500 hover:text-slate-700"
-            }`}
+            className="px-4 py-1.5 rounded-lg text-sm font-medium transition-all cursor-pointer"
+            style={tab === t
+              ? { backgroundColor: "#1a2d1f", color: "#f0efe9", boxShadow: "0 1px 3px rgba(0,0,0,0.3)" }
+              : { color: "rgba(255,255,255,0.5)" }
+            }
           >
             {t === "today" ? "Today" : "History"}
           </button>
@@ -993,22 +1041,23 @@ export default function MealsPage() {
       {/* ── Quick Stats ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: "Calories", value: totals.calories, unit: "kcal", color: "bg-emerald-500" },
-          { label: "Protein", value: totals.protein, unit: "g", color: "bg-blue-500" },
-          { label: "Carbs", value: totals.carbs, unit: "g", color: "bg-amber-500" },
-          { label: "Fat", value: totals.fat, unit: "g", color: "bg-red-500" },
+          { label: "Calories", value: totals.calories, unit: "kcal", dot: "#10b981", bg: "#1f3827", glow: "card-glow-emerald" },
+          { label: "Protein", value: totals.protein, unit: "g", dot: "#3b82f6", bg: "#1a233a", glow: "card-glow-blue" },
+          { label: "Carbs", value: totals.carbs, unit: "g", dot: "#f59e0b", bg: "#2a2010", glow: "card-glow-amber" },
+          { label: "Fat", value: totals.fat, unit: "g", dot: "#f97316", bg: "#2a1a10", glow: "card-glow-amber" },
         ].map((stat) => (
           <div
             key={stat.label}
-            className="bg-white rounded-xl border border-slate-100 p-4 shadow-sm"
+            className={`rounded-xl p-4 ${stat.glow}`}
+            style={{ backgroundColor: "#1a2d1f" }}
           >
-            <div className="flex items-center gap-2 mb-1">
-              <div className={`w-2 h-2 rounded-full ${stat.color}`} />
-              <p className="text-xs font-medium text-slate-400">{stat.label}</p>
+            <div className="flex items-center gap-1.5 mb-2">
+              <div className="w-2 h-2 rounded-full" style={{ backgroundColor: stat.dot }} />
+              <p className="text-[0.7rem] font-bold uppercase tracking-wider" style={{ color: "#6b8f74" }}>{stat.label}</p>
             </div>
-            <p className="text-xl font-bold text-slate-800">
+            <p className="text-xl font-black" style={{ color: "#f0efe9" }}>
               {Math.round(stat.value)}
-              <span className="text-xs font-normal text-slate-400 ml-1">
+              <span className="text-xs font-normal ml-1" style={{ color: "#a8a29e" }}>
                 {stat.unit}
               </span>
             </p>
@@ -1016,24 +1065,33 @@ export default function MealsPage() {
         ))}
       </div>
 
+      {/* Shimmer divider */}
+      <div className="shimmer-divider" />
+
       {/* ── Search ── */}
       <div className="relative">
         <Search
-          size={16}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300"
+          size={15}
+          className="absolute left-3.5 top-1/2 -translate-y-1/2"
+          style={{color: "#6b8f74"}}
         />
         <input
           type="text"
           placeholder="Search meals..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-700 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-400 transition-all bg-white"
+          className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm focus:outline-none transition-all"
+          style={{
+            backgroundColor: "#1a2d1f",
+            border: "1px solid rgba(16,185,129,0.1)",
+            color: "#f0efe9",
+          }}
         />
       </div>
 
       {/* ── Meal List ── */}
       {isLoading ? (
-        <div className="text-center py-16 text-slate-400">
+        <div className="text-center py-16" style={{ color: "#6b8f74" }}>
           <div className="animate-spin inline-block w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full mb-3" />
           <p className="text-sm">Loading meals...</p>
         </div>
@@ -1041,17 +1099,23 @@ export default function MealsPage() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="text-center py-16 bg-white rounded-2xl border border-dashed border-slate-200"
+          className="text-center py-16 rounded-2xl"
+          style={{ border: "1.5px dashed #2d4a35", backgroundColor: "rgba(26,45,31,0.5)" }}
         >
-          <Utensils size={40} className="mx-auto text-slate-300 mb-3" />
-          <p className="text-slate-500 font-medium">
+          <div
+            className="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-3"
+            style={{ backgroundColor: "#1f3827" }}
+          >
+            <Utensils size={20} style={{ color: "#6b8f74" }} />
+          </div>
+          <p className="text-sm font-medium" style={{ color: "#a0c4a8" }}>
             {search
               ? "No meals match your search"
               : tab === "today"
               ? "No meals logged today"
               : "No meals logged yet"}
           </p>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-xs mt-1" style={{ color: "#6b8f74" }}>
             {search
               ? "Try a different search term"
               : 'Tap "Add Meal" to start tracking'}
@@ -1064,9 +1128,9 @@ export default function MealsPage() {
             const dayTotal = dateMeals.reduce((s, m) => s + m.calories, 0);
             return (
               <div key={dateLabel}>
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-semibold text-slate-600">{dateLabel}</h3>
-                  <span className="text-xs font-medium text-slate-400">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#a8a29e" }}>{dateLabel}</h3>
+                  <span className="text-xs font-medium" style={{ color: "#a8a29e" }}>
                     {Math.round(dayTotal)} kcal
                   </span>
                 </div>

@@ -114,7 +114,10 @@ def poll_analyze_task(
         return {"status": "PENDING"}
 
     if result.state == "SUCCESS":
-        return {"status": "SUCCESS", "result": result.result}
+        # Task returns {"foods": [...]}, unwrap to just the list for the frontend
+        task_result = result.result
+        foods = task_result.get("foods", []) if isinstance(task_result, dict) else task_result
+        return {"status": "SUCCESS", "result": foods}
 
     if result.state == "FAILURE":
         return {

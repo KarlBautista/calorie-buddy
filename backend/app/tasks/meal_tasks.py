@@ -14,11 +14,15 @@ Flow:
 
 import json
 import base64
+import logging
 
 import google.generativeai as genai
+from google.api_core import retry as api_retry
 
 from app.core.celery_app import celery_app
 from app.core.config import settings
+
+logger = logging.getLogger(__name__)
 
 GEMINI_MODELS = ["gemini-2.0-flash", "gemini-2.0-flash-lite"]
 
@@ -45,7 +49,7 @@ Rules:
 - Return ONLY the JSON array, nothing else."""
 
 
-@celery_app.task(bind=True, max_retries=3, default_retry_delay=5)
+@celery_app.task(bind=True, max_retries=1, default_retry_delay=10)
 def analyze_food_image_task(self, image_base64: str, mime_type: str) -> dict:
     """
     Run Gemini image analysis in background.
@@ -74,7 +78,12 @@ def analyze_food_image_task(self, image_base64: str, mime_type: str) -> dict:
     for model_name in GEMINI_MODELS:
         try:
             model = genai.GenerativeModel(model_name)
-            response = model.generate_content([PROMPT, image_part])
+            # Disable Google SDK's built-in retry to prevent hidden retry storms
+            # (the SDK retries 429s ~5 times internally by default)
+            response = model.generate_content(
+                [PROMPT, image_part],
+                request_options={"retry": api_retry.Retry(maximum=0)},
+            )
             text = response.text
 
             # Strip any markdown fences Gemini might add
@@ -100,19 +109,22 @@ def analyze_food_image_task(self, image_base64: str, mime_type: str) -> dict:
                 for f in foods_raw
             ]
 
+            logger.info("Gemini (%s) analysis succeeded: %d food(s) detected", model_name, len(foods))
             return {"foods": foods}
 
         except Exception as exc:
             msg = str(exc)
-            # Quota / rate-limit → try next model
+            logger.warning("Gemini (%s) error: %s", model_name, msg[:200])
+            # Quota / rate-limit → try next model (do NOT retry the whole task)
             if "429" in msg or "quota" in msg.lower() or "resource" in msg.lower():
                 last_error = exc
                 continue
-            # Unexpected error → retry task (up to max_retries)
+            # Unexpected error → retry task once
             raise self.retry(exc=exc)
 
-    # All models returned quota errors
-    if last_error:
-        raise self.retry(exc=last_error)
-
-    raise RuntimeError("All Gemini models exhausted — quota exceeded")
+    # All models returned quota errors — fail immediately, don't keep retrying
+    # (quota won't reset in a few seconds, retrying just wastes API calls)
+    raise RuntimeError(
+        "Gemini API quota exceeded for all models. "
+        "Please wait for your quota to reset or check your billing at https://ai.google.dev/gemini-api/docs/rate-limits"
+    )

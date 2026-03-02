@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
 
     # ── AI / Gemini ──
-    GEMINI_API_KEY: str = "AIzaSyCrZC8htJrHXxTxqFlI49tt6rUN5IMLt_A"
+    GEMINI_API_KEY: str = ""  # Set GEMINI_API_KEY in your .env file
 
     model_config = {
         "env_file": ".env",

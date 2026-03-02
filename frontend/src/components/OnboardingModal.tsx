@@ -187,20 +187,21 @@ export default function OnboardingModal({ onClose }: Props) {
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop — dark overlay, no blur */}
       <motion.div
-        className="absolute inset-0 bg-black/50"
+        className="absolute inset-0 bg-black/70"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
       />
 
       {/* Modal */}
       <motion.div
-        className="relative w-full max-w-lg mx-4 bg-white rounded-3xl shadow-2xl overflow-hidden"
+        className="relative w-full max-w-lg mx-4 rounded-3xl shadow-2xl overflow-hidden"
+        style={{ backgroundColor: "#1a2d1f", border: "1px solid rgba(16,185,129,0.15)" }}
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: "spring", duration: 0.5 }}
       >
         {/* Progress bar */}
-        <div className="h-1.5 bg-slate-100">
+        <div className="h-1.5" style={{ backgroundColor: "#111f15" }}>
           <motion.div
             className="h-full bg-emerald-500 rounded-full"
             animate={{ width: `${((step - 1) / (TOTAL_STEPS - 1)) * 100}%` }}
@@ -214,20 +215,19 @@ export default function OnboardingModal({ onClose }: Props) {
             {STEPS_META.map((s, i) => (
               <div key={i} className="flex flex-col items-center gap-1">
                 <div
-                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 ${
-                    i + 1 < step
-                      ? "bg-emerald-500 text-white"
-                      : i + 1 === step
-                      ? "bg-emerald-600 text-white shadow-lg shadow-emerald-200"
-                      : "bg-slate-100 text-slate-400"
-                  }`}
+                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300`}
+                  style={i + 1 < step
+                    ? { backgroundColor: "#059669", color: "#fff" }
+                    : i + 1 === step
+                    ? { backgroundColor: "#10b981", color: "#fff", boxShadow: "0 4px 12px rgba(16,185,129,0.3)" }
+                    : { backgroundColor: "#111f15", color: "#4d7a5a" }
+                  }
                 >
                   {i + 1 < step ? <Check size={16} /> : <s.Icon size={16} />}
                 </div>
                 <span
-                  className={`text-[10px] font-medium hidden sm:block ${
-                    i + 1 === step ? "text-slate-700" : "text-slate-400"
-                  }`}
+                  className="text-[10px] font-medium hidden sm:block"
+                  style={{ color: i + 1 === step ? "#c8d8cb" : "#4d7a5a" }}
                 >
                   {s.label}
                 </span>
@@ -253,19 +253,20 @@ export default function OnboardingModal({ onClose }: Props) {
                     <motion.div
                       animate={{ scale: [1, 1.08, 1] }}
                       transition={{ delay: 0.3, duration: 0.8, repeat: 1 }}
-                      className="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-6"
+                      className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
+                      style={{ backgroundColor: "#1f3827" }}
                     >
-                      <Sparkles size={36} className="text-emerald-500" />
+                      <Sparkles size={36} style={{ color: "#34d399" }} />
                     </motion.div>
-                    <h2 className="text-2xl font-bold text-slate-800 mb-3">
+                    <h2 className="text-2xl font-bold mb-3" style={{ color: "#f0efe9" }}>
                       Welcome,{" "}
-                      <span className="text-emerald-600">
+                      <span style={{ color: "#34d399" }}>
                         {user?.full_name?.split(" ")[0] || "there"}!
                       </span>
                     </h2>
-                    <p className="text-slate-500 leading-relaxed max-w-sm mx-auto">
+                    <p className="leading-relaxed max-w-sm mx-auto" style={{ color: "#6b8f74" }}>
                       Let's build your personal calorie profile. It only takes{" "}
-                      <strong>2 minutes</strong> and we'll calculate the perfect
+                      <strong style={{ color: "#c8d8cb" }}>2 minutes</strong> and we'll calculate the perfect
                       daily goal for you.
                     </p>
                     <div className="mt-6 grid grid-cols-3 gap-3 text-center">
@@ -276,10 +277,11 @@ export default function OnboardingModal({ onClose }: Props) {
                       ].map((item) => (
                         <div
                           key={item.text}
-                          className="bg-emerald-50 rounded-2xl p-3 flex flex-col items-center gap-2"
+                          className="rounded-2xl p-3 flex flex-col items-center gap-2"
+                          style={{ backgroundColor: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.1)" }}
                         >
-                          <item.Icon size={20} className="text-emerald-500" />
-                          <p className="text-xs font-medium text-slate-600">
+                          <item.Icon size={20} style={{ color: "#34d399" }} />
+                          <p className="text-xs font-medium" style={{ color: "#c8d8cb" }}>
                             {item.text}
                           </p>
                         </div>
@@ -291,16 +293,16 @@ export default function OnboardingModal({ onClose }: Props) {
                 {/* ── Step 2: Basic Info ── */}
                 {step === 2 && (
                   <div>
-                    <h2 className="text-xl font-bold text-slate-800 mb-1">
+                    <h2 className="text-xl font-bold mb-1" style={{ color: "#f0efe9" }}>
                       Tell us about you
                     </h2>
-                    <p className="text-slate-400 text-sm mb-6">
+                    <p className="text-sm mb-6" style={{ color: "#6b8f74" }}>
                       This helps us calculate your calorie needs accurately.
                     </p>
 
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">
+                        <label className="block text-sm font-medium mb-2" style={{ color: "#c8d8cb" }}>
                           Age
                         </label>
                         <input
@@ -312,12 +314,13 @@ export default function OnboardingModal({ onClose }: Props) {
                           onChange={(e) =>
                             setForm((f) => ({ ...f, age: e.target.value }))
                           }
-                          className="w-full border border-slate-200 rounded-xl px-4 py-3 text-slate-800 placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:border-transparent transition"
+                          className="w-full rounded-xl px-4 py-3 focus:outline-none transition"
+                          style={{ border: "1px solid rgba(16,185,129,0.15)", backgroundColor: "#152318", color: "#f0efe9" }}
                         />
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">
+                        <label className="block text-sm font-medium mb-2" style={{ color: "#c8d8cb" }}>
                           Biological Sex
                         </label>
                         <div className="grid grid-cols-3 gap-2">
@@ -334,17 +337,17 @@ export default function OnboardingModal({ onClose }: Props) {
                                   gender: g.value as "male" | "female" | "other",
                                 }))
                               }
-                              className={`py-3 rounded-xl border-2 font-medium text-sm transition-all ${
-                                form.gender === g.value
-                                  ? "border-emerald-500 bg-emerald-50 text-emerald-700"
-                                  : "border-slate-200 text-slate-500 hover:border-slate-300"
-                              }`}
+                              className="py-3 rounded-xl border-2 font-medium text-sm transition-all"
+                              style={form.gender === g.value
+                                ? { borderColor: "rgba(52,211,153,0.6)", backgroundColor: "rgba(16,185,129,0.12)", color: "#34d399" }
+                                : { borderColor: "rgba(16,185,129,0.1)", backgroundColor: "#152318", color: "#6b8f74" }
+                              }
                             >
                               {g.label}
                             </button>
                           ))}
                         </div>
-                        <p className="text-xs text-slate-400 mt-2">
+                        <p className="text-xs mt-2" style={{ color: "#4d7a5a" }}>
                           Used only for BMR calculation
                         </p>
                       </div>
@@ -355,16 +358,16 @@ export default function OnboardingModal({ onClose }: Props) {
                 {/* ── Step 3: Body Measurements ── */}
                 {step === 3 && (
                   <div>
-                    <h2 className="text-xl font-bold text-slate-800 mb-1">
+                    <h2 className="text-xl font-bold mb-1" style={{ color: "#f0efe9" }}>
                       Body measurements
                     </h2>
-                    <p className="text-slate-400 text-sm mb-6">
+                    <p className="text-sm mb-6" style={{ color: "#6b8f74" }}>
                       Used to estimate your basal metabolic rate.
                     </p>
 
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">
+                        <label className="block text-sm font-medium mb-2" style={{ color: "#c8d8cb" }}>
                           Height (cm)
                         </label>
                         <div className="relative">
@@ -380,16 +383,17 @@ export default function OnboardingModal({ onClose }: Props) {
                                 height_cm: e.target.value,
                               }))
                             }
-                            className="w-full border border-slate-200 rounded-xl px-4 py-3 text-slate-800 placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:border-transparent transition"
+                            className="w-full rounded-xl px-4 py-3 focus:outline-none transition"
+                            style={{ border: "1px solid rgba(16,185,129,0.15)", backgroundColor: "#152318", color: "#f0efe9" }}
                           />
-                          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium">
+                          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium" style={{ color: "#6b8f74" }}>
                             cm
                           </span>
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">
+                        <label className="block text-sm font-medium mb-2" style={{ color: "#c8d8cb" }}>
                           Weight (kg)
                         </label>
                         <div className="relative">
@@ -406,9 +410,10 @@ export default function OnboardingModal({ onClose }: Props) {
                                 weight_kg: e.target.value,
                               }))
                             }
-                            className="w-full border border-slate-200 rounded-xl px-4 py-3 text-slate-800 placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:border-transparent transition"
+                            className="w-full rounded-xl px-4 py-3 focus:outline-none transition"
+                            style={{ border: "1px solid rgba(16,185,129,0.15)", backgroundColor: "#152318", color: "#f0efe9" }}
                           />
-                          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium">
+                          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium" style={{ color: "#6b8f74" }}>
                             kg
                           </span>
                         </div>
@@ -418,9 +423,10 @@ export default function OnboardingModal({ onClose }: Props) {
                         <motion.div
                           initial={{ opacity: 0, y: 8 }}
                           animate={{ opacity: 1, y: 0 }}
-                          className="bg-emerald-50 rounded-xl p-3 text-center border border-emerald-100"
+                          className="rounded-xl p-3 text-center"
+                          style={{ backgroundColor: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.15)" }}
                         >
-                          <p className="text-xs text-emerald-700 font-medium">
+                          <p className="text-xs font-medium" style={{ color: "#34d399" }}>
                             BMI:{" "}
                             <strong>
                               {(
@@ -438,10 +444,10 @@ export default function OnboardingModal({ onClose }: Props) {
                 {/* ── Step 4: Activity Level ── */}
                 {step === 4 && (
                   <div>
-                    <h2 className="text-xl font-bold text-slate-800 mb-1">
+                    <h2 className="text-xl font-bold mb-1" style={{ color: "#f0efe9" }}>
                       Activity level
                     </h2>
-                    <p className="text-slate-400 text-sm mb-4">
+                    <p className="text-sm mb-4" style={{ color: "#6b8f74" }}>
                       How active are you on a typical week?
                     </p>
 
@@ -455,37 +461,34 @@ export default function OnboardingModal({ onClose }: Props) {
                               activity_level: level.value as typeof f.activity_level,
                             }))
                           }
-                          className={`w-full text-left flex items-center gap-3 p-3 rounded-xl border-2 transition-all ${
-                            form.activity_level === level.value
-                              ? "border-emerald-500 bg-emerald-50"
-                              : "border-slate-100 hover:border-slate-200 bg-slate-50"
-                          }`}
+                          className={`w-full text-left flex items-center gap-3 p-3 rounded-xl transition-all`}
+                          style={form.activity_level === level.value
+                            ? { border: "2px solid rgba(52,211,153,0.5)", backgroundColor: "rgba(16,185,129,0.1)" }
+                            : { border: "1px solid rgba(16,185,129,0.08)", backgroundColor: "#152318" }
+                          }
                         >
                           <div
-                            className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                              form.activity_level === level.value
-                                ? "bg-emerald-500 text-white"
-                                : "bg-white text-slate-400"
-                            }`}
+                            className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0`}
+                            style={form.activity_level === level.value
+                              ? { backgroundColor: "#10b981", color: "#fff" }
+                              : { backgroundColor: "#111f15", color: "#4d7a5a" }
+                            }
                           >
                             <level.Icon size={18} />
                           </div>
                           <div className="flex-1 min-w-0">
                             <p
-                              className={`font-semibold text-sm ${
-                                form.activity_level === level.value
-                                  ? "text-emerald-700"
-                                  : "text-slate-700"
-                              }`}
+                              className="font-semibold text-sm"
+                              style={{ color: form.activity_level === level.value ? "#34d399" : "#c8d8cb" }}
                             >
                               {level.label}
                             </p>
-                            <p className="text-xs text-slate-400 truncate">
+                            <p className="text-xs truncate" style={{ color: "#6b8f74" }}>
                               {level.desc}
                             </p>
                           </div>
                           {form.activity_level === level.value && (
-                            <Check size={16} className="text-emerald-500 shrink-0" />
+                            <Check size={16} style={{ color: "#34d399" }} className="shrink-0" />
                           )}
                         </button>
                       ))}
@@ -496,10 +499,10 @@ export default function OnboardingModal({ onClose }: Props) {
                 {/* ── Step 5: Calorie Goal ── */}
                 {step === 5 && (
                   <div>
-                    <h2 className="text-xl font-bold text-slate-800 mb-1">
+                    <h2 className="text-xl font-bold mb-1" style={{ color: "#f0efe9" }}>
                       Your daily calorie goal
                     </h2>
-                    <p className="text-slate-400 text-sm mb-5">
+                    <p className="text-sm mb-5" style={{ color: "#6b8f74" }}>
                       We calculated a suggestion based on your profile. You can
                       adjust it.
                     </p>
@@ -515,20 +518,20 @@ export default function OnboardingModal({ onClose }: Props) {
                             useCustomCalories: false,
                           }));
                         }}
-                        className={`w-full mb-4 p-4 rounded-2xl border-2 text-left transition-all ${
-                          !form.useCustomCalories
-                            ? "border-emerald-500 bg-emerald-50"
-                            : "border-slate-200 bg-slate-50 hover:border-slate-300"
-                        }`}
+                        className="w-full mb-4 p-4 rounded-2xl text-left transition-all"
+                        style={!form.useCustomCalories
+                          ? { border: "2px solid rgba(52,211,153,0.5)", backgroundColor: "rgba(16,185,129,0.08)" }
+                          : { border: "1px solid rgba(16,185,129,0.1)", backgroundColor: "#152318" }
+                        }
                       >
                         <div className="flex items-center justify-between">
                           <div>
-                            <p className="text-xs font-medium text-slate-500 mb-0.5">
+                            <p className="text-xs font-medium mb-0.5" style={{ color: "#6b8f74" }}>
                               Recommended for you
                             </p>
-                            <p className="text-3xl font-bold text-slate-800">
+                            <p className="text-3xl font-bold" style={{ color: "#f0efe9" }}>
                               {suggestedCalories.toLocaleString()}
-                              <span className="text-base font-normal text-slate-400 ml-1">
+                              <span className="text-base font-normal ml-1" style={{ color: "#6b8f74" }}>
                                 kcal/day
                               </span>
                             </p>
@@ -539,7 +542,7 @@ export default function OnboardingModal({ onClose }: Props) {
                             </div>
                           )}
                         </div>
-                        <p className="text-xs text-slate-400 mt-1">
+                        <p className="text-xs mt-1" style={{ color: "#4d7a5a" }}>
                           Mifflin-St Jeor + {selectedActivity?.label} activity
                         </p>
                       </motion.button>
@@ -550,11 +553,8 @@ export default function OnboardingModal({ onClose }: Props) {
                         onClick={() =>
                           setForm((f) => ({ ...f, useCustomCalories: true }))
                         }
-                        className={`w-full text-sm font-medium mb-2 py-2 rounded-xl transition-colors ${
-                          form.useCustomCalories
-                            ? "text-emerald-600"
-                            : "text-slate-400 hover:text-slate-600"
-                        }`}
+                        className="w-full text-sm font-medium mb-2 py-2 rounded-xl transition-colors"
+                        style={{ color: form.useCustomCalories ? "#34d399" : "#6b8f74" }}
                       >
                         {form.useCustomCalories
                           ? "Custom goal"
@@ -578,9 +578,10 @@ export default function OnboardingModal({ onClose }: Props) {
                                   daily_calorie_goal: e.target.value,
                                 }))
                               }
-                              className="w-full border-2 border-emerald-300 rounded-xl px-4 py-3 text-slate-800 placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-300 transition"
+                              className="w-full rounded-xl px-4 py-3 focus:outline-none transition"
+                              style={{ border: "2px solid rgba(52,211,153,0.4)", backgroundColor: "#152318", color: "#f0efe9" }}
                             />
-                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium">
+                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium" style={{ color: "#6b8f74" }}>
                               kcal
                             </span>
                           </div>
@@ -594,11 +595,12 @@ export default function OnboardingModal({ onClose }: Props) {
           </div>
 
           {/* ── Navigation ── */}
-          <div className="flex items-center justify-between mt-6 pt-4 border-t border-slate-100">
+          <div className="flex items-center justify-between mt-6 pt-4" style={{ borderTop: "1px solid rgba(16,185,129,0.08)" }}>
             <button
               onClick={handleBack}
               disabled={step === 1}
-              className="flex items-center gap-1 px-4 py-2 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-all disabled:opacity-0 disabled:pointer-events-none"
+              className="flex items-center gap-1 px-4 py-2 rounded-xl text-sm font-medium transition-all disabled:opacity-0 disabled:pointer-events-none"
+              style={{ color: "#6b8f74" }}
             >
               <ChevronLeft size={16} />
               Back

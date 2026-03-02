@@ -15,12 +15,12 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
 
     return (
       <div className="space-y-1.5">
-        <label className="block text-sm font-medium text-slate-700">
+        <label className="block text-sm font-medium" style={{ color: "#c8d8cb" }}>
           {label}
         </label>
         <div className="relative">
           {icon && (
-            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "#6b8f74" }}>
               {icon}
             </div>
           )}
@@ -28,23 +28,26 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             type={isPassword && showPassword ? "text" : type}
             className={`
-              w-full rounded-xl border border-slate-200 bg-white
-              px-4 py-3 text-sm text-slate-800 placeholder-slate-400
+              w-full rounded-xl
+              px-4 py-3 text-sm
               outline-none transition-all duration-200
-              focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20
-              hover:border-slate-300
               ${icon ? "pl-10" : ""}
               ${isPassword ? "pr-10" : ""}
-              ${error ? "border-red-300 focus:border-red-400 focus:ring-red-400/20" : ""}
               ${className}
             `}
+            style={{
+              border: error ? "1px solid rgba(239,68,68,0.5)" : "1px solid rgba(16,185,129,0.15)",
+              backgroundColor: "#152318",
+              color: "#f0efe9",
+            }}
             {...props}
           />
           {isPassword && (
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
+              style={{ color: "#6b8f74" }}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>

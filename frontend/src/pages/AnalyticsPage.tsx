@@ -55,40 +55,50 @@ function StatCard({
   color: string;
 }) {
   const bgMap: Record<string, string> = {
-    emerald: "bg-emerald-50",
-    blue: "bg-blue-50",
-    amber: "bg-amber-50",
-    red: "bg-red-50",
-    purple: "bg-purple-50",
-    slate: "bg-slate-50",
+    emerald: "#1f3827",
+    blue: "#1a233a",
+    amber: "#2a2010",
+    red: "#2a1010",
+    purple: "#1e1a35",
+    slate: "#1a2422",
   };
   const iconColorMap: Record<string, string> = {
-    emerald: "text-emerald-500",
-    blue: "text-blue-500",
-    amber: "text-amber-500",
-    red: "text-red-500",
-    purple: "text-purple-500",
-    slate: "text-slate-500",
+    emerald: "#059669",
+    blue: "#3b82f6",
+    amber: "#f59e0b",
+    red: "#ef4444",
+    purple: "#8b5cf6",
+    slate: "#78716c",
+  };
+  const glowMap: Record<string, string> = {
+    emerald: "card-glow-emerald",
+    blue: "card-glow-blue",
+    amber: "card-glow-amber",
+    red: "card-glow-amber",
+    purple: "card-glow-violet",
+    slate: "",
   };
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white rounded-xl p-4 shadow-sm border border-slate-100"
+      className={`rounded-xl p-4 ${glowMap[color]}`}
+      style={{ backgroundColor: "#1a2d1f" }}
     >
       <div className="flex items-center gap-3">
         <div
-          className={`w-9 h-9 ${bgMap[color]} rounded-lg flex items-center justify-center`}
+          className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+          style={{ backgroundColor: bgMap[color] }}
         >
-          <Icon size={16} className={iconColorMap[color]} />
+          <Icon size={16} style={{ color: iconColorMap[color] }} />
         </div>
         <div>
-          <p className="text-xs text-slate-400 font-medium">{label}</p>
-          <p className="text-lg font-bold text-slate-800">
+          <p className="text-[0.68rem] font-bold uppercase tracking-wide" style={{ color: "#6b8f74" }}>{label}</p>
+          <p className="text-lg font-black" style={{ color: "#f0efe9" }}>
             {value}
             {unit && (
-              <span className="text-xs font-normal text-slate-400 ml-1">
+              <span className="text-xs font-normal ml-1" style={{ color: "#6b8f74" }}>
                 {unit}
               </span>
             )}
@@ -102,13 +112,13 @@ function StatCard({
 function CaloriesTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-white border border-slate-200 rounded-lg shadow-lg p-3">
-      <p className="text-xs text-slate-400 mb-1">{label}</p>
-      <p className="text-sm font-bold text-emerald-600">
+    <div className="bg-[#1a2d1f] border border-[rgba(16,185,129,0.15)] rounded-lg shadow-lg p-3">
+      <p className="text-xs mb-1" style={{ color: "#6b8f74" }}>{label}</p>
+      <p className="text-sm font-bold" style={{ color: "#34d399" }}>
         {payload[0].value.toLocaleString()} kcal
       </p>
       {payload[0].payload.meal_count !== undefined && (
-        <p className="text-xs text-slate-400">
+        <p className="text-xs" style={{ color: "#6b8f74" }}>
           {payload[0].payload.meal_count} meals
         </p>
       )}
@@ -160,13 +170,42 @@ export default function AnalyticsPage() {
     })) ?? [];
 
   return (
-    <div className="p-6 lg:p-8 max-w-5xl mx-auto space-y-8">
-      {/* ── Header ── */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-800">Analytics</h1>
-        <p className="text-sm text-slate-400 mt-1">
-          Your nutrition insights at a glance
-        </p>
+    <div className="max-w-5xl mx-auto px-5 lg:px-8 py-8 space-y-7">
+      {/* ── Decorative header ── */}
+      <div
+        className="relative overflow-hidden rounded-2xl px-7 py-6"
+        style={{
+          background: "linear-gradient(135deg, #0a1a10 0%, #0d2015 55%, #071410 100%)",
+          border: "1px solid rgba(16,185,129,0.18)",
+        }}
+      >
+        <div className="absolute inset-0 bg-dots opacity-30 pointer-events-none" />
+        <div
+          className="absolute -right-10 -top-10 w-48 h-48 rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 70%)" }}
+        />
+        <div className="relative flex items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest mb-1.5" style={{ color: "#6ee7b7" }}>
+              Last 7 days
+            </p>
+            <h1 className="font-display text-[2rem] leading-tight text-gradient-emerald">
+              Analytics
+            </h1>
+            <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.5)" }}>
+              Your nutrition insights at a glance
+            </p>
+          </div>
+          <div
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl shrink-0"
+            style={{ background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.15)" }}
+          >
+            <BarChart3 size={16} style={{ color: "#059669" }} />
+            <span className="text-sm font-bold" style={{ color: "#059669" }}>
+              {weekly?.days_logged ?? 0}/7 days active
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* ═══════════════════════════════════════════ */}
@@ -178,8 +217,8 @@ export default function AnalyticsPage() {
         transition={{ duration: 0.4 }}
       >
         <div className="flex items-center gap-2 mb-4">
-          <Calendar size={16} className="text-slate-400" />
-          <h2 className="text-base font-bold text-slate-800">This Week</h2>
+          <Calendar size={14} style={{ color: "#6b8f74" }} />
+          <h2 className="text-sm font-bold uppercase tracking-widest" style={{ color: "#6b8f74" }}>This Week</h2>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           <StatCard
@@ -235,16 +274,19 @@ export default function AnalyticsPage() {
       >
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* ── Calorie Trend Line Chart ── */}
-          <div className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+          <div
+            className="lg:col-span-2 rounded-2xl p-6 card-glow-emerald"
+            style={{ backgroundColor: "#1a2d1f" }}
+          >
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-base font-bold text-slate-800">
+                <h3 className="text-base font-bold" style={{ color: "#f0efe9" }}>
                   Calorie Trend
                 </h3>
-                <p className="text-xs text-slate-400">Last 7 days</p>
+                <p className="text-xs" style={{ color: "#6b8f74" }}>Last 7 days</p>
               </div>
-              <div className="p-2 bg-emerald-50 rounded-lg">
-                <TrendingUp size={16} className="text-emerald-500" />
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: "#1f3827" }}>
+                <TrendingUp size={15} style={{ color: "#059669" }} />
               </div>
             </div>
             <div className="h-64">
@@ -253,19 +295,19 @@ export default function AnalyticsPage() {
                   <LineChart data={trendChartData}>
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      stroke="#f1f5f9"
+                      stroke="#1f3827"
                       vertical={false}
                     />
                     <XAxis
                       dataKey="label"
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fontSize: 12, fill: "#94a3b8" }}
+                      tick={{ fontSize: 12, fill: "#6b8f74" }}
                     />
                     <YAxis
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fontSize: 12, fill: "#94a3b8" }}
+                      tick={{ fontSize: 12, fill: "#6b8f74" }}
                       width={50}
                     />
                     <Tooltip content={<CaloriesTooltip />} />
@@ -277,7 +319,7 @@ export default function AnalyticsPage() {
                       dot={{
                         r: 4,
                         fill: "#10b981",
-                        stroke: "#fff",
+                        stroke: "#0f1f14",
                         strokeWidth: 2,
                       }}
                       activeDot={{ r: 6 }}
@@ -285,7 +327,7 @@ export default function AnalyticsPage() {
                   </LineChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-full flex items-center justify-center text-slate-300">
+                <div className="h-full flex items-center justify-center" style={{ color: "#4d7a5a" }}>
                   <p className="text-sm">No data yet — log some meals!</p>
                 </div>
               )}
@@ -293,16 +335,19 @@ export default function AnalyticsPage() {
           </div>
 
           {/* ── Macro Breakdown Donut Chart ── */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+          <div
+            className="rounded-2xl p-6 card-glow-blue"
+            style={{ backgroundColor: "#1a2d1f" }}
+          >
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-base font-bold text-slate-800">
+                <h3 className="text-base font-bold" style={{ color: "#f0efe9" }}>
                   Macro Split
                 </h3>
-                <p className="text-xs text-slate-400">Today</p>
+                <p className="text-xs" style={{ color: "#6b8f74" }}>Today</p>
               </div>
-              <div className="p-2 bg-blue-50 rounded-lg">
-                <Target size={16} className="text-blue-500" />
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: "#1a233a" }}>
+                <Target size={15} style={{ color: "#3b82f6" }} />
               </div>
             </div>
             {macros && macros.total_calories > 0 ? (
@@ -333,7 +378,7 @@ export default function AnalyticsPage() {
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
-                <div className="space-y-2 mt-2">
+              <div className="space-y-2 mt-2">
                   {macroChartData.map((m) => (
                     <div
                       key={m.name}
@@ -349,11 +394,11 @@ export default function AnalyticsPage() {
                               ],
                           }}
                         />
-                        <span className="text-slate-600">{m.name}</span>
+                        <span style={{ color: "#c8d8cb" }}>{m.name}</span>
                       </div>
-                      <span className="text-slate-800 font-semibold">
+                      <span className="font-bold" style={{ color: "#f0efe9" }}>
                         {m.grams}g{" "}
-                        <span className="text-slate-400 font-normal">
+                        <span className="font-normal" style={{ color: "#6b8f74" }}>
                           ({m.value.toFixed(0)}%)
                         </span>
                       </span>
@@ -362,7 +407,7 @@ export default function AnalyticsPage() {
                 </div>
               </>
             ) : (
-              <div className="h-44 flex items-center justify-center text-slate-300">
+              <div className="h-44 flex items-center justify-center" style={{ color: "#4d7a5a" }}>
                 <p className="text-sm">No meals today</p>
               </div>
             )}
@@ -378,16 +423,19 @@ export default function AnalyticsPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.2 }}
       >
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+        <div
+          className="rounded-2xl p-6 card-glow-violet"
+          style={{ backgroundColor: "#1a2d1f" }}
+        >
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-base font-bold text-slate-800">Top Meals</h3>
-              <p className="text-xs text-slate-400">
+              <h3 className="text-base font-bold" style={{ color: "#f0efe9" }}>Top Meals</h3>
+              <p className="text-xs" style={{ color: "#6b8f74" }}>
                 Most logged this week
               </p>
             </div>
-            <div className="p-2 bg-purple-50 rounded-lg">
-              <BarChart3 size={16} className="text-purple-500" />
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: "#1e1a35" }}>
+              <BarChart3 size={15} style={{ color: "#8b5cf6" }} />
             </div>
           </div>
           {topMeals && topMeals.data.length > 0 ? (
@@ -400,21 +448,21 @@ export default function AnalyticsPage() {
                 >
                   <CartesianGrid
                     strokeDasharray="3 3"
-                    stroke="#f1f5f9"
+                    stroke="#1f3827"
                     horizontal={false}
                   />
                   <XAxis
                     type="number"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 12, fill: "#94a3b8" }}
+                    tick={{ fontSize: 12, fill: "#6b8f74" }}
                   />
                   <YAxis
                     type="category"
                     dataKey="name"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 12, fill: "#64748b" }}
+                    tick={{ fontSize: 12, fill: "#6b8f74" }}
                     width={100}
                   />
                   <Tooltip
@@ -431,7 +479,7 @@ export default function AnalyticsPage() {
               </ResponsiveContainer>
             </div>
           ) : (
-            <div className="h-64 flex items-center justify-center text-slate-300">
+            <div className="h-64 flex items-center justify-center" style={{ color: "#4d7a5a" }}>
               <p className="text-sm">No meals logged this week</p>
             </div>
           )}

@@ -11,11 +11,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants = {
   primary:
-    "bg-emerald-500 text-white hover:bg-emerald-600 active:bg-emerald-700 shadow-sm shadow-emerald-200",
+    "bg-emerald-600 text-white hover:bg-emerald-500 active:bg-emerald-700 shadow-sm",
   secondary:
-    "bg-slate-100 text-slate-700 hover:bg-slate-200 active:bg-slate-300",
-  danger: "bg-red-500 text-white hover:bg-red-600 active:bg-red-700 shadow-sm shadow-red-200",
-  ghost: "bg-transparent text-slate-600 hover:bg-slate-100 active:bg-slate-200",
+    "text-stone-200 hover:text-white",
+  danger: "bg-red-500 text-white hover:bg-red-600 active:bg-red-700 shadow-sm",
+  ghost: "bg-transparent text-stone-400 hover:text-stone-200",
 };
 
 const sizes = {

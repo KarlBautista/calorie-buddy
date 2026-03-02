@@ -17,6 +17,7 @@ interface AuthState {
   token: string | null;
   user: User | null;
   isAuthenticated: boolean;
+  isHydrating: boolean;
   setAuth: (token: string, user: User) => void;
   updateUser: (user: User) => void;
   logout: () => void;
@@ -27,6 +28,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   token: null,
   user: null,
   isAuthenticated: false,
+  isHydrating: true,
 
   setAuth: (token, user) => {
     localStorage.setItem("access_token", token);
@@ -51,11 +53,14 @@ export const useAuthStore = create<AuthState>((set) => ({
     if (token && userStr) {
       try {
         const user = JSON.parse(userStr);
-        set({ token, user, isAuthenticated: true });
+        set({ token, user, isAuthenticated: true, isHydrating: false });
       } catch {
         localStorage.removeItem("access_token");
         localStorage.removeItem("user");
+        set({ isHydrating: false });
       }
+    } else {
+      set({ isHydrating: false });
     }
   },
 }));

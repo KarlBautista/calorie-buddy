@@ -1,4 +1,5 @@
 from datetime import date
+import logging
 
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
@@ -6,6 +7,8 @@ from fastapi import HTTPException, status
 from app.schemas.meal import MealCreate, MealUpdate
 from app.repositories import meal_repository
 from app.services.analytics_service import invalidate_user_cache
+
+logger = logging.getLogger(__name__)
 
 
 def add_meal(db: Session, meal_data: MealCreate, user_id: int):
@@ -20,7 +23,10 @@ def add_meal(db: Session, meal_data: MealCreate, user_id: int):
         fat=meal_data.fat,
         user_id=user_id,
     )
-    invalidate_user_cache(user_id)  # Clear cached analytics — data changed
+    try:
+        invalidate_user_cache(user_id)  # Clear cached analytics — data changed
+    except Exception:
+        logger.warning("Cache invalidation failed for user %s (Redis may be down)", user_id)
     return meal
 
 
@@ -58,7 +64,10 @@ def edit_meal(db: Session, meal_id: int, meal_data: MealUpdate, user_id: int):
     update_data = meal_data.model_dump(exclude_unset=True)
 
     result = meal_repository.update_meal(db, meal, update_data)
-    invalidate_user_cache(user_id)  # Clear cached analytics — data changed
+    try:
+        invalidate_user_cache(user_id)  # Clear cached analytics — data changed
+    except Exception:
+        logger.warning("Cache invalidation failed for user %s (Redis may be down)", user_id)
     return result
 
 
@@ -66,4 +75,7 @@ def remove_meal(db: Session, meal_id: int, user_id: int):
     """Delete a meal — only if it belongs to the logged-in user."""
     meal = get_meal(db, meal_id, user_id)  # reuse get_meal for 404 + auth check
     meal_repository.delete_meal(db, meal)
-    invalidate_user_cache(user_id)  # Clear cached analytics — data changed
+    try:
+        invalidate_user_cache(user_id)  # Clear cached analytics — data changed
+    except Exception:
+        logger.warning("Cache invalidation failed for user %s (Redis may be down)", user_id)

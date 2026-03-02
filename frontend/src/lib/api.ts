@@ -1,4 +1,5 @@
 import axios from "axios";
+import { useAuthStore } from "../stores/authStore";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8080/api/v1";
 
@@ -23,7 +24,8 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem("access_token");
+      // Clear both token + user from localStorage and reset in-memory store state
+      useAuthStore.getState().logout();
       window.location.href = "/login";
     }
     return Promise.reject(error);
